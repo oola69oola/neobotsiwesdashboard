@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neobottech Internship – Software Portfolio Dashboard</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #f0ede8;
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9a94;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #f0ede8;
+      --text2: #a0a09a;
+      --text3: #66665f;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.18);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left h1 { font-size: 17px; font-weight: 600; color: var(--text); }
+  .header-left p  { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .header-right {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .hbadge {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: var(--bg2); border: 0.5px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* ── Layout ── */
+  .main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* ── Stats row ── */
+  .stats-top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .stat-val { font-size: 26px; font-weight: 600; color: var(--text); }
+  .stat-lbl { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  /* ── Section label ── */
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 14px;
+  }
+
+  /* ── Project grid ── */
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .proj-card {
+    background: var(--bg);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+    position: relative;
+  }
+  .proj-card:hover { border-color: var(--border2); }
+  .proj-card.active { border-width: 2px; }
+  .proj-card .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    position: absolute; top: 14px; right: 14px;
+  }
+  .card-icon-wrap {
+    width: 36px; height: 36px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; margin-bottom: 10px;
+  }
+  .proj-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .proj-sub  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .proj-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .tag {
+    font-size: 10px; padding: 2px 7px; border-radius: 20px;
+    font-weight: 500;
+  }
+
+  /* ── Detail panel ── */
+  .detail-panel {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .detail-top {
+    padding: 20px 24px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .detail-icon {
+    width: 52px; height: 52px; border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .detail-name { font-size: 17px; font-weight: 600; color: var(--text); }
+  .detail-desc { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+
+  .detail-body { padding: 20px 24px; }
+  .sub-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 14px;
+  }
+
+  /* ── Process flow ── */
+  .flow-wrap { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-bottom: 8px; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; min-width: 120px; flex: 1; }
+  .flow-box {
+    width: 100%; border-radius: var(--radius-sm);
+    padding: 10px 8px; text-align: center;
+    border: 1px solid;
+    transition: transform .12s;
+  }
+  .flow-box:hover { transform: translateY(-2px); }
+  .flow-num { font-size: 10px; font-weight: 700; margin-bottom: 5px; opacity: .7; }
+  .flow-name { font-size: 11px; font-weight: 600; line-height: 1.3; }
+  .flow-tool { font-size: 10px; margin-top: 5px; opacity: .75; }
+  .flow-arrow {
+    display: flex; align-items: center; padding: 0 3px;
+    color: var(--text3); font-size: 18px;
+    flex-shrink: 0; margin-top: -4px;
+  }
+
+  /* ── Metrics row ── */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+  .metric {
+    background: var(--bg2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .metric-val { font-size: 20px; font-weight: 600; color: var(--text); }
+  .metric-lbl { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+  /* ── Tools chips ── */
+  .tools-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .tool-chip {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: var(--bg2); border: 0.5px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .tl-row { display: flex; gap: 0; margin-top: 16px; }
+  .tl-month {
+    flex: 1; position: relative;
+    border-left: 0.5px solid var(--border);
+    padding: 0 0 0 10px;
+    min-height: 80px;
+  }
+  .tl-month:last-child { border-right: 0.5px solid var(--border); }
+  .tl-mname { font-size: 10px; font-weight: 600; color: var(--text3); margin-bottom: 6px; }
+  .tl-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    display: inline-block; margin-right: 4px; vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .tl-item {
+    font-size: 10px; color: var(--text2); margin-bottom: 4px;
+    display: flex; align-items: center;
+  }
+  .tl-bar {
+    height: 4px; border-radius: 2px; margin-top: 8px; margin-right: 10px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .stats-top { grid-template-columns: repeat(2, 1fr); }
+    .proj-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .header { padding: 14px 16px; }
+    .main   { padding: 16px 12px 40px; }
+    .flow-step { min-width: 90px; }
+  }
+  @media (max-width: 480px) {
+    .proj-grid { grid-template-columns: 1fr 1fr; }
+    .metrics   { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Neobottech – Internship Software Portfolio</h1>
+    <p>OLADAPO Olalekan Olanrewaju &nbsp;·&nbsp; Matric No: 230912 &nbsp;·&nbsp; 400L Computer Science, University of Ibadan &nbsp;·&nbsp; Aug 2025 – Feb 2026</p>
+  </div>
+  <div class="header-right">
+    <span class="hbadge">CSC 499 · SIWES</span>
+    <span class="hbadge">6 months</span>
+    <span class="hbadge">6 projects</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats-top">
+    <div class="stat-card">
+      <div class="stat-val">6</div>
+      <div class="stat-lbl">Software projects delivered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">20+</div>
+      <div class="stat-lbl">Tools &amp; technologies used</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">6 mo</div>
+      <div class="stat-lbl">Training duration</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">42</div>
+      <div class="stat-lbl">Development process steps</div>
+    </div>
+  </div>
+
+  <!-- Projects grid -->
+  <div class="section-label">Select a project to view its development process</div>
+  <div class="proj-grid" id="projGrid"></div>
+
+  <!-- Detail panel -->
+  <div class="detail-panel" id="detailPanel"></div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+    <div class="section-label">Internship timeline</div>
+    <div class="tl-row" id="timeline"></div>
+  </div>
+
+</div>
+
+<script>
+const P = [
+  {
+    id:'flutter', icon:'📱',
+    iconBg:'#dbeafe', iconBgD:'#1e3a5f',
+    ac:'#1d4ed8', acLight:'#dbeafe', acDark:'#1e40af',
+    name:'Flutter mobile app',
+    sub:'Cross-platform development',
+    tags:['Dart','Flutter SDK','Android'],
+    tagBg:'#dbeafe', tagTx:'#1d4ed8',
+    desc:'Cross-platform mobile application built with Flutter and Dart, delivering native-quality experiences on both Android and iOS from a single codebase.',
+    steps:[
+      {n:'01',t:'Requirements & scope',tool:'Figma · Docs'},
+      {n:'02',t:'UI/UX wireframes',tool:'Figma'},
+      {n:'03',t:'Widget tree design',tool:'Flutter SDK'},
+      {n:'04',t:'State management',tool:'Dart · Flutter'},
+      {n:'05',t:'API integration',tool:'Postman · HTTP'},
+      {n:'06',t:'Testing & QA',tool:'Flutter DevTools'},
+      {n:'07',t:'Release build',tool:'Android Studio'},
+    ],
+    metrics:[{v:'7',l:'modules built'},{v:'2',l:'platforms'},{v:'6 mo',l:'build cycle'}],
+    tools:['Flutter SDK','Dart','Android Studio','VS Code','Postman','Flutter DevTools','GitHub'],
+  },
+  {
+    id:'n8n', icon:'⚡',
+    iconBg:'#dcfce7', iconBgD:'#14532d',
+    ac:'#16a34a', acLight:'#dcfce7', acDark:'#166534',
+    name:'n8n workflow automation',
+    sub:'Business process automation',
+    tags:['n8n','Webhooks','REST'],
+    tagBg:'#dcfce7', tagTx:'#16a34a',
+    desc:'Intelligent workflow automation pipelines using n8n connecting web platforms, CRM systems, and notification channels through event-driven, node-based flows.',
+    steps:[
+      {n:'01',t:'Process mapping',tool:'FigJam · Docs'},
+      {n:'02',t:'Trigger config',tool:'n8n webhooks'},
+      {n:'03',t:'Node pipeline build',tool:'n8n editor'},
+      {n:'04',t:'Data transformation',tool:'n8n functions'},
+      {n:'05',t:'API connections',tool:'Postman · REST'},
+      {n:'06',t:'Error handling',tool:'n8n logs'},
+      {n:'07',t:'Deploy & monitor',tool:'n8n dashboard'},
+    ],
+    metrics:[{v:'5+',l:'live workflows'},{v:'3',l:'integrations'},{v:'0',l:'manual steps'}],
+    tools:['n8n (self-hosted)','Webhooks','REST APIs','JSON','Postman','CRM API','Freshdesk API'],
+  },
+  {
+    id:'figma', icon:'✏️',
+    iconBg:'#ede9fe', iconBgD:'#2e1065',
+    ac:'#7c3aed', acLight:'#ede9fe', acDark:'#4c1d95',
+    name:'UI/UX design system',
+    sub:'Figma design & prototyping',
+    tags:['Figma','Prototyping','Components'],
+    tagBg:'#ede9fe', tagTx:'#7c3aed',
+    desc:'End-to-end user interface and experience design for mobile and web products — from low-fidelity wireframes to a reusable component library and developer-ready prototypes.',
+    steps:[
+      {n:'01',t:'User research',tool:'FigJam'},
+      {n:'02',t:'User flow mapping',tool:'FigJam'},
+      {n:'03',t:'Wireframes',tool:'Figma'},
+      {n:'04',t:'Component library',tool:'Figma'},
+      {n:'05',t:'High-fi prototype',tool:'Figma'},
+      {n:'06',t:'Accessibility audit',tool:'Figma plugins'},
+      {n:'07',t:'Developer handoff',tool:'Figma Inspect'},
+    ],
+    metrics:[{v:'12+',l:'screens'},{v:'1',l:'design system'},{v:'2',l:'platforms'}],
+    tools:['Figma','FigJam','Figma Component Libraries','Google Fonts','Figma Inspect'],
+  },
+  {
+    id:'freshdesk', icon:'💬',
+    iconBg:'#fee2e2', iconBgD:'#450a0a',
+    ac:'#dc2626', acLight:'#fee2e2', acDark:'#991b1b',
+    name:'Freshdesk chatbot',
+    sub:'Customer support automation',
+    tags:['Freshdesk','Freshchat','AI bot'],
+    tagBg:'#fee2e2', tagTx:'#dc2626',
+    desc:'AI-assisted chatbot and automated support workflows using Freshdesk and Freshchat to handle first-level customer enquiries 24/7 with intent-driven conversation flows.',
+    steps:[
+      {n:'01',t:'Intent mapping',tool:'Docs · Sheets'},
+      {n:'02',t:'Conversation flows',tool:'Freshchat'},
+      {n:'03',t:'Response config',tool:'Freshchat editor'},
+      {n:'04',t:'n8n integration',tool:'n8n · API'},
+      {n:'05',t:'Ticket routing',tool:'Freshdesk'},
+      {n:'06',t:'Escalation rules',tool:'Freshdesk'},
+      {n:'07',t:'Testing & refine',tool:'Freshchat preview'},
+    ],
+    metrics:[{v:'8+',l:'intents mapped'},{v:'24/7',l:'availability'},{v:'<1s',l:'response time'}],
+    tools:['Freshdesk','Freshchat','n8n','REST API','JSON','Postman'],
+  },
+  {
+    id:'wordpress', icon:'🌐',
+    iconBg:'#ccfbf1', iconBgD:'#042f2e',
+    ac:'#0d9488', acLight:'#ccfbf1', acDark:'#134e4a',
+    name:'WordPress websites',
+    sub:'Web design & development',
+    tags:['WordPress','Elementor','SEO'],
+    tagBg:'#ccfbf1', tagTx:'#0d9488',
+    desc:'Full website design and development using WordPress CMS and Elementor page builder, covering theme customization, plugin configuration, SEO setup, and production deployment.',
+    steps:[
+      {n:'01',t:'Content strategy',tool:'Docs'},
+      {n:'02',t:'Theme setup',tool:'WordPress CMS'},
+      {n:'03',t:'Page building',tool:'Elementor'},
+      {n:'04',t:'Plugin config',tool:'WP plugins'},
+      {n:'05',t:'SEO setup',tool:'Yoast SEO'},
+      {n:'06',t:'Performance tuning',tool:'WP Cache · DevTools'},
+      {n:'07',t:'Domain & deploy',tool:'cPanel · SSL'},
+    ],
+    metrics:[{v:'3+',l:'sites delivered'},{v:'90+',l:'perf. score'},{v:'SSL',l:'all secured'}],
+    tools:['WordPress','Elementor','Yoast SEO','WP Fastest Cache','cPanel','VS Code','Chrome DevTools'],
+  },
+  {
+    id:'crm', icon:'🔗',
+    iconBg:'#fef3c7', iconBgD:'#451a03',
+    ac:'#d97706', acLight:'#fef3c7', acDark:'#92400e',
+    name:'CRM API integration',
+    sub:'REST API data pipelines',
+    tags:['REST API','JSON','JWT'],
+    tagBg:'#fef3c7', tagTx:'#b45309',
+    desc:'Real-time integration of web platforms with CRM systems via RESTful APIs, automating customer data synchronization across channels and eliminating manual data entry.',
+    steps:[
+      {n:'01',t:'API documentation',tool:'CRM API docs'},
+      {n:'02',t:'Auth setup',tool:'JWT · API keys'},
+      {n:'03',t:'Endpoint testing',tool:'Postman'},
+      {n:'04',t:'Data mapping',tool:'JSON · n8n'},
+      {n:'05',t:'Webhook config',tool:'n8n webhooks'},
+      {n:'06',t:'Error & logging',tool:'VS Code · logs'},
+      {n:'07',t:'Production deploy',tool:'GitHub · cPanel'},
+    ],
+    metrics:[{v:'4',l:'API endpoints'},{v:'RT',l:'real-time sync'},{v:'0',l:'manual entries'}],
+    tools:['REST API','Postman','JSON','n8n','JWT','VS Code','GitHub'],
+  },
+];
+
+const TL = [
+  {m:'Aug 2025', items:[{c:'#1d4ed8',t:'Flutter: project setup'},{c:'#7c3aed',t:'UI/UX: wireframes'}]},
+  {m:'Sep 2025', items:[{c:'#1d4ed8',t:'Flutter: widget tree'},{c:'#7c3aed',t:'UI/UX: components'}]},
+  {m:'Oct 2025', items:[{c:'#16a34a',t:'n8n: first workflows'},{c:'#dc2626',t:'Chatbot: flow design'}]},
+  {m:'Nov 2025', items:[{c:'#16a34a',t:'n8n: CRM pipelines'},{c:'#0d9488',t:'WordPress: build'}]},
+  {m:'Dec 2025', items:[{c:'#0d9488',t:'WordPress: deploy'},{c:'#d97706',t:'CRM API: integration'}]},
+  {m:'Jan 2026', items:[{c:'#1d4ed8',t:'Flutter: release build'},{c:'#d97706',t:'CRM API: testing'}]},
+  {m:'Feb 2026', items:[{c:'#16a34a',t:'Automation: final QA'},{c:'#dc2626',t:'All: documentation'}]},
+];
+
+let active = 0;
+
+function renderGrid() {
+  document.getElementById('projGrid').innerHTML = P.map((p,i) => `
+    <div class="proj-card${i===active?' active':''}"
+      style="${i===active?`border-color:${p.ac};`:'border-color:var(--border);'}"
+      onclick="select(${i})">
+      <div class="dot" style="background:${active===i?p.ac:'var(--text3)'}"></div>
+      <div class="card-icon-wrap" style="background:${p.iconBg}">${p.icon}</div>
+      <div class="proj-name">${p.name}</div>
+      <div class="proj-sub">${p.sub}</div>
+      <div class="proj-tags">
+        ${p.tags.map(t=>`<span class="tag" style="background:${p.tagBg};color:${p.tagTx}">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDetail() {
+  const p = P[active];
+  const flowHtml = p.steps.map((s,i) => `
+    <div class="flow-step">
+      <div class="flow-box" style="background:${p.acLight};border-color:${p.ac}30">
+        <div class="flow-num" style="color:${p.ac}">${s.n}</div>
+        <div class="flow-name" style="color:${p.acDark}">${s.t}</div>
+        <div class="flow-tool" style="color:${p.ac}">${s.tool}</div>
+      </div>
+    </div>
+    ${i < p.steps.length-1 ? `<div class="flow-arrow" style="color:${p.ac}80">›</div>` : ''}
+  `).join('');
+
+  document.getElementById('detailPanel').innerHTML = `
+    <div class="detail-top">
+      <div class="detail-icon" style="background:${p.iconBg}">${p.icon}</div>
+      <div>
+        <div class="detail-name">${p.name}</div>
+        <div class="detail-desc">${p.desc}</div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="sub-label">7-step development process</div>
+      <div class="flow-wrap">${flowHtml}</div>
+      <div class="metrics">
+        ${p.metrics.map(m=>`<div class="metric"><div class="metric-val">${m.v}</div><div class="metric-lbl">${m.l}</div></div>`).join('')}
+      </div>
+      <div class="sub-label" style="margin-top:18px">tools &amp; technologies</div>
+      <div class="tools-row">
+        ${p.tools.map(t=>`<span class="tool-chip">${t}</span>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderTimeline() {
+  document.getElementById('timeline').innerHTML = TL.map(m => `
+    <div class="tl-month">
+      <div class="tl-mname">${m.m}</div>
+      ${m.items.map(it=>`<div class="tl-item"><span class="tl-dot" style="background:${it.c}"></span>${it.t}</div>`).join('')}
+      <div class="tl-bar" style="background:${m.items[0].c}40"></div>
+    </div>
+  `).join('');
+}
+
+function select(i) { active = i; renderGrid(); renderDetail(); }
+
+renderGrid();
+renderDetail();
+renderTimeline();
+</script>
+</body>
+</html>
